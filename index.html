@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GaleriKu - Foto & Video</title>
+    <title>MyGallery - Photo & Video</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -23,7 +23,7 @@
         }
         .media-card:hover .zoom-target { transform: scale(1.05); }
         .zoom-target { transition: transform 0.3s ease; }
-        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
@@ -33,12 +33,12 @@
     <!-- Navbar -->
     <nav class="glass sticky top-0 z-40 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
         <div class="text-2xl font-bold text-white flex items-center gap-2 tracking-wide">
-            <i class="fa-solid fa-photo-film text-blue-400"></i> GaleriKu
+            <i class="fa-solid fa-photo-film text-blue-400"></i> MyGallery
         </div>
         <div class="flex items-center gap-4 w-full md:w-auto">
             <div class="relative w-full md:w-64">
                 <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400"></i>
-                <input type="text" id="searchInput" placeholder="Cari foto atau video..." class="w-full bg-slate-800/50 border border-slate-600 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-blue-400 transition">
+                <input type="text" id="searchInput" placeholder="Search photos or videos..." class="w-full bg-slate-800/50 border border-slate-600 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-blue-400 transition">
             </div>
             <button onclick="document.getElementById('uploadModal').classList.remove('hidden')" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-full font-medium transition flex items-center gap-2 whitespace-nowrap shadow-lg shadow-blue-900/50">
                 <i class="fa-solid fa-cloud-arrow-up"></i> <span class="hidden sm:inline">Upload</span>
@@ -46,79 +46,108 @@
         </div>
     </nav>
 
-    <!-- Galeri Grid -->
+    <!-- Gallery Grid -->
     <main class="container mx-auto px-6 mt-8">
         <div id="galleryContainer" class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6">
             <div class="text-slate-400 text-center col-span-full py-10" id="loadingText">
                 <i class="fa-solid fa-spinner fa-spin text-3xl mb-3"></i>
-                <p>Memuat galeri...</p>
+                <p>Loading gallery...</p>
             </div>
         </div>
     </main>
 
-    <!-- Modal Upload -->
+    <!-- Upload Modal -->
     <div id="uploadModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
         <div class="glass w-full max-w-md rounded-2xl p-6 relative">
             <button onclick="document.getElementById('uploadModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
-            <h2 class="text-xl font-bold mb-4 text-white">Tambah Media Baru</h2>
+            <h2 class="text-xl font-bold mb-4 text-white">Add New Media</h2>
 
-            <!-- Pilihan Mode Upload -->
+            <!-- Upload Mode Tabs -->
             <div class="flex gap-2 mb-4 bg-slate-800/80 p-1 rounded-lg">
                 <button type="button" id="tabImage" onclick="switchTab('image')" class="flex-1 py-1.5 rounded-md text-sm font-semibold bg-blue-600 text-white transition">
-                    <i class="fa-solid fa-image mr-1"></i> Upload Foto
+                    <i class="fa-solid fa-image mr-1"></i> Upload Photo
                 </button>
                 <button type="button" id="tabVideo" onclick="switchTab('video')" class="flex-1 py-1.5 rounded-md text-sm font-semibold text-slate-400 hover:text-white transition">
-                    <i class="fa-brands fa-google-drive mr-1"></i> Video GDrive
+                    <i class="fa-brands fa-google-drive mr-1"></i> GDrive Video
                 </button>
             </div>
 
             <form id="uploadForm" class="space-y-4">
-                <!-- Input Foto -->
+                <!-- Photo Input -->
                 <div id="imageInputGroup">
-                    <label class="block text-sm mb-1 text-slate-300">Pilih File Foto</label>
+                    <label class="block text-sm mb-1 text-slate-300">Select Image File</label>
                     <input type="file" id="fileInput" accept="image/*" required class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
                 </div>
 
-                <!-- Input Video Google Drive -->
+                <!-- Google Drive Video Input -->
                 <div id="videoInputGroup" class="hidden">
-                    <label class="block text-sm mb-1 text-slate-300">Link Video Google Drive</label>
+                    <label class="block text-sm mb-1 text-slate-300">Google Drive Video Link</label>
                     <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/file/d/..." class="w-full bg-slate-800 border border-slate-600 rounded-lg py-2 px-3 text-sm focus:outline-none focus:border-blue-400">
-                    <p class="text-xs text-slate-400 mt-1">*Akses file Drive wajib diatur ke <b>"Siapa saja yang memiliki link"</b> (Penglihat).</p>
+                    <p class="text-xs text-slate-400 mt-1">*Set Drive file sharing access to <b>"Anyone with the link"</b> (Viewer).</p>
                 </div>
 
                 <div>
-                    <label class="block text-sm mb-1 text-slate-300">Deskripsi / Judul</label>
-                    <input type="text" id="descInput" required placeholder="Keterangan media..." class="w-full bg-slate-800 border border-slate-600 rounded-lg py-2 px-3 focus:outline-none focus:border-blue-400">
+                    <label class="block text-sm mb-1 text-slate-300">Title / Description</label>
+                    <input type="text" id="descInput" required placeholder="Describe your media..." class="w-full bg-slate-800 border border-slate-600 rounded-lg py-2 px-3 focus:outline-none focus:border-blue-400">
                 </div>
                 <div>
-                    <label class="block text-sm mb-1 text-slate-300">Nama Pengunggah (Opsional)</label>
-                    <input type="text" id="uploaderInput" placeholder="Anonim" class="w-full bg-slate-800 border border-slate-600 rounded-lg py-2 px-3 focus:outline-none focus:border-blue-400">
+                    <label class="block text-sm mb-1 text-slate-300">Uploader Name (Optional)</label>
+                    <input type="text" id="uploaderInput" placeholder="Anonymous" class="w-full bg-slate-800 border border-slate-600 rounded-lg py-2 px-3 focus:outline-none focus:border-blue-400">
                 </div>
                 <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-500 py-2 rounded-lg font-bold transition text-white mt-2">
-                    Simpan ke Galeri
+                    Save to Gallery
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Modal Fullscreen Viewer (Foto & Video) -->
+    <!-- Fullscreen Viewer + Comments Modal -->
     <div id="fullscreenModal" class="fixed inset-0 z-50 hidden flex flex-col bg-slate-950/95 backdrop-blur-md">
-        <!-- Header Bar Fullscreen -->
-        <div class="flex justify-between items-center px-6 py-4 bg-slate-900/90 border-b border-slate-800">
+        <!-- Header Bar -->
+        <div class="flex justify-between items-center px-6 py-3 bg-slate-900/90 border-b border-slate-800 shrink-0">
             <div class="min-w-0 pr-4">
-                <h3 id="fsTitle" class="text-white font-bold text-base md:text-lg truncate">Judul Media</h3>
-                <p id="fsUploader" class="text-xs text-slate-400">Oleh Anonim</p>
+                <h3 id="fsTitle" class="text-white font-bold text-base md:text-lg truncate">Media Title</h3>
+                <p id="fsUploader" class="text-xs text-slate-400">Uploaded by Anonymous</p>
             </div>
             <button onclick="closeFullscreen()" class="bg-slate-800 hover:bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-2 shrink-0">
-                <i class="fa-solid fa-xmark"></i> Tutup
+                <i class="fa-solid fa-xmark"></i> Close
             </button>
         </div>
 
-        <!-- Area Konten Utama -->
-        <div id="fsContent" class="flex-1 w-full h-full flex items-center justify-center p-2 md:p-6 overflow-hidden">
-            <!-- Isi iframe video atau img foto akan disuntikkan ke sini -->
+        <!-- Split Body: Media Player (Left/Top) & Comments Panel (Right/Bottom) -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+            <!-- Media Area -->
+            <div id="fsContent" class="flex-1 h-1/2 lg:h-full flex items-center justify-center p-3 md:p-6 bg-black/40 overflow-hidden">
+                <!-- Video iframe or Image injected here -->
+            </div>
+
+            <!-- Comments Sidebar -->
+            <div class="w-full lg:w-96 h-1/2 lg:h-full bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shrink-0">
+                <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <span class="text-sm font-semibold text-white flex items-center gap-2">
+                        <i class="fa-regular fa-comments text-blue-400"></i> Comments
+                    </span>
+                    <span id="commentCount" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+                </div>
+
+                <!-- Comments List -->
+                <div id="commentsList" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <p class="text-xs text-slate-500 text-center py-4">Loading comments...</p>
+                </div>
+
+                <!-- Add Comment Form -->
+                <form id="commentForm" class="p-3 bg-slate-950/60 border-t border-slate-800 space-y-2">
+                    <input type="text" id="commentNameInput" placeholder="Your name (optional)" class="w-full bg-slate-800/80 border border-slate-700 rounded-lg py-1.5 px-3 text-xs text-white focus:outline-none focus:border-blue-400">
+                    <div class="flex gap-2">
+                        <input type="text" id="commentTextInput" required placeholder="Write a comment..." class="flex-1 bg-slate-800/80 border border-slate-700 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-blue-400">
+                        <button type="submit" id="commentSubmitBtn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shrink-0">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -149,44 +178,12 @@
                 driveInput.required = true;
             }
         }
-
-        // Buka Modal Fullscreen
-        function openFullscreen(type, url, desc, uploader) {
-            const modal = document.getElementById('fullscreenModal');
-            const content = document.getElementById('fsContent');
-            document.getElementById('fsTitle').textContent = desc;
-            document.getElementById('fsUploader').textContent = `Diunggah oleh ${uploader || 'Anonim'}`;
-
-            if (type === 'video') {
-                content.innerHTML = `
-                    <iframe src="${url}" class="w-full h-full max-w-6xl rounded-xl border border-slate-700 bg-black shadow-2xl" allow="autoplay; fullscreen" allowfullscreen></iframe>
-                `;
-            } else {
-                content.innerHTML = `
-                    <img src="${url}" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl" alt="${desc}">
-                `;
-            }
-            modal.classList.remove('hidden');
-        }
-
-        // Tutup Modal Fullscreen & hentikan pemutaran video
-        function closeFullscreen() {
-            const modal = document.getElementById('fullscreenModal');
-            const content = document.getElementById('fsContent');
-            content.innerHTML = ''; // Kosongkan agar audio/video langsung berhenti
-            modal.classList.add('hidden');
-        }
-
-        // Tutup dengan tombol Escape di keyboard
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeFullscreen();
-        });
     </script>
 
-    <!-- Firebase & Logika Galeri -->
+    <!-- Firebase & Gallery Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, updateDoc, doc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, updateDoc, doc, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA2wEODiMh27wAhNb-LMtciNCxYnEh6d5k",
@@ -202,14 +199,42 @@
         const db = getFirestore(app);
         const imagesCollection = collection(db, "images");
 
-        let allItems = [];
+        // Generate & persist a unique Device ID in localStorage to prevent unlimited likes
+        let deviceId = localStorage.getItem("gallery_device_id");
+        if (!deviceId) {
+            deviceId = "dev_" + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+            localStorage.setItem("gallery_device_id", deviceId);
+        }
 
-        // Ekstrak ID File Google Drive
+        let allItems = [];
+        let activeMediaId = null;
+        let unsubscribeComments = null;
+
+        // Helper to prevent XSS in comments/titles
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Extract Google Drive File ID
         function extractDriveId(url) {
             const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
             return match ? match[1] : null;
         }
 
+        // Format relative time in English
+        function formatTime(timestamp) {
+            if (!timestamp) return "Just now";
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (diffSec < 60) return "Just now";
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        }
+
+        // Listen to Gallery Items
         const q = query(imagesCollection, orderBy("timestamp", "desc"));
         onSnapshot(q, (snapshot) => {
             document.getElementById("loadingText").style.display = "none";
@@ -218,7 +243,7 @@
             allItems = [];
 
             if (snapshot.empty) {
-                gallery.innerHTML = `<div class="text-slate-500 text-center col-span-full py-10">Belum ada foto atau video. Klik Upload untuk memulai!</div>`;
+                gallery.innerHTML = `<div class="text-slate-500 text-center col-span-full py-10">No photos or videos yet. Click Upload to get started!</div>`;
                 return;
             }
 
@@ -228,14 +253,19 @@
                 renderCard(docSnap.id, data);
             });
         }, (error) => {
-            console.error("Error Firebase:", error);
-            document.getElementById("loadingText").innerHTML = `<span class="text-red-400"><i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat database.</span>`;
+            console.error("Firebase Error:", error);
+            document.getElementById("loadingText").innerHTML = `<span class="text-red-400"><i class="fa-solid fa-triangle-exclamation"></i> Failed to connect to database.</span>`;
         });
 
         function renderCard(id, data) {
             const gallery = document.getElementById("galleryContainer");
             const card = document.createElement("div");
             card.className = "glass media-card rounded-xl overflow-hidden relative group break-inside-avoid mb-6 cursor-pointer";
+
+            const likedBy = Array.isArray(data.likedBy) ? data.likedBy : [];
+            const isLiked = likedBy.includes(deviceId);
+            const likeCount = Array.isArray(data.likedBy) ? likedBy.length : (data.likes || 0);
+            const heartClass = isLiked ? "text-pink-500" : "text-white";
 
             if (data.type === "video") {
                 const driveId = data.driveId || extractDriveId(data.url);
@@ -244,7 +274,7 @@
 
                 card.innerHTML = `
                     <div class="relative w-full aspect-video bg-slate-900 overflow-hidden flex items-center justify-center">
-                        <img src="${thumbUrl}" onerror="this.style.display='none'" class="zoom-target w-full h-full object-cover opacity-85" alt="${data.desc}" loading="lazy">
+                        <img src="${thumbUrl}" onerror="this.style.display='none'" class="zoom-target w-full h-full object-cover opacity-85" alt="${escapeHtml(data.desc)}" loading="lazy">
                         <div class="absolute inset-0 bg-slate-950/30 flex items-center justify-center group-hover:bg-slate-950/10 transition">
                             <div class="w-14 h-14 rounded-full bg-blue-600/90 text-white flex items-center justify-center shadow-lg shadow-blue-950/80 group-hover:scale-110 transition">
                                 <i class="fa-solid fa-play text-xl ml-1"></i>
@@ -256,28 +286,12 @@
                     </div>
                     <div class="p-3.5 bg-slate-900/60 flex justify-between items-center gap-2">
                         <div class="min-w-0">
-                            <p class="text-white font-semibold text-sm truncate">${data.desc}</p>
-                            <span class="text-xs text-slate-400 block truncate"><i class="fa-solid fa-user text-blue-400 mr-1"></i>${data.uploader || 'Anonim'}</span>
+                            <p class="text-white font-semibold text-sm truncate">${escapeHtml(data.desc)}</p>
+                            <span class="text-xs text-slate-400 block truncate"><i class="fa-solid fa-user text-blue-400 mr-1"></i>${escapeHtml(data.uploader || 'Anonymous')}</span>
                         </div>
-                        <button class="like-btn text-white hover:text-pink-400 transition flex items-center gap-1 text-sm bg-slate-800 px-2.5 py-1.5 rounded-lg shrink-0" data-id="${id}">
-                            <i class="fa-solid fa-heart"></i> ${data.likes || 0}
-                        </button>
-                    </div>
-                `;
-
-                card.addEventListener("click", (e) => {
-                    if (e.target.closest(".like-btn")) return;
-                    openFullscreen('video', embedUrl, data.desc, data.uploader);
-                });
-            } else {
-                card.innerHTML = `
-                    <img src="${data.url}" class="zoom-target w-full h-auto object-cover" alt="${data.desc}" loading="lazy">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-                        <p class="text-white font-semibold text-sm truncate">${data.desc}</p>
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-xs text-slate-300"><i class="fa-solid fa-user text-blue-400"></i> ${data.uploader || 'Anonim'}</span>
-                            <button class="like-btn text-white hover:text-pink-400 transition flex items-center gap-1 text-sm bg-slate-900/50 px-2 py-1 rounded-lg backdrop-blur-md" data-id="${id}">
-                                <i class="fa-solid fa-heart"></i> ${data.likes || 0}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button class="like-btn ${heartClass} hover:text-pink-400 transition flex items-center gap-1 text-sm bg-slate-800 px-2.5 py-1.5 rounded-lg" data-id="${id}" data-liked="${isLiked}">
+                                <i class="fa-solid fa-heart"></i> ${likeCount}
                             </button>
                         </div>
                     </div>
@@ -285,24 +299,168 @@
 
                 card.addEventListener("click", (e) => {
                     if (e.target.closest(".like-btn")) return;
-                    openFullscreen('image', data.url, data.desc, data.uploader);
+                    openFullscreen(id, 'video', embedUrl, data.desc, data.uploader);
+                });
+            } else {
+                card.innerHTML = `
+                    <img src="${data.url}" class="zoom-target w-full h-auto object-cover" alt="${escapeHtml(data.desc)}" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+                        <p class="text-white font-semibold text-sm truncate">${escapeHtml(data.desc)}</p>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-xs text-slate-300"><i class="fa-solid fa-user text-blue-400 mr-1"></i>${escapeHtml(data.uploader || 'Anonymous')}</span>
+                            <button class="like-btn ${heartClass} hover:text-pink-400 transition flex items-center gap-1 text-sm bg-slate-900/70 px-2.5 py-1 rounded-lg backdrop-blur-md" data-id="${id}" data-liked="${isLiked}">
+                                <i class="fa-solid fa-heart"></i> ${likeCount}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener("click", (e) => {
+                    if (e.target.closest(".like-btn")) return;
+                    openFullscreen(id, 'image', data.url, data.desc, data.uploader);
                 });
             }
             gallery.appendChild(card);
         }
 
-        // Fitur Like
+        // Single-Like Toggle per Device (Like / Unlike)
         document.getElementById("galleryContainer").addEventListener("click", async (e) => {
             const btn = e.target.closest(".like-btn");
-            if (btn) {
-                e.stopPropagation();
-                const docId = btn.getAttribute("data-id");
-                const docRef = doc(db, "images", docId);
-                await updateDoc(docRef, { likes: increment(1) });
+            if (!btn) return;
+            e.stopPropagation();
+
+            const docId = btn.getAttribute("data-id");
+            const currentlyLiked = btn.getAttribute("data-liked") === "true";
+            const docRef = doc(db, "images", docId);
+
+            btn.disabled = true;
+            try {
+                if (currentlyLiked) {
+                    await updateDoc(docRef, {
+                        likedBy: arrayRemove(deviceId),
+                        likes: increment(-1)
+                    });
+                } else {
+                    await updateDoc(docRef, {
+                        likedBy: arrayUnion(deviceId),
+                        likes: increment(1)
+                    });
+                }
+            } catch (err) {
+                console.error("Like error:", err);
+            } finally {
+                btn.disabled = false;
             }
         });
 
-        // Kompresi Foto
+        // Open Fullscreen + Load Comments
+        window.openFullscreen = function(id, type, url, desc, uploader) {
+            activeMediaId = id;
+            const modal = document.getElementById('fullscreenModal');
+            const content = document.getElementById('fsContent');
+            document.getElementById('fsTitle').textContent = desc;
+            document.getElementById('fsUploader').textContent = `Uploaded by ${uploader || 'Anonymous'}`;
+
+            if (type === 'video') {
+                content.innerHTML = `
+                    <iframe src="${url}" class="w-full h-full max-w-5xl rounded-xl border border-slate-700 bg-black shadow-2xl" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                `;
+            } else {
+                content.innerHTML = `
+                    <img src="${url}" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl" alt="${escapeHtml(desc)}">
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            loadComments(id);
+        };
+
+        // Close Fullscreen
+        window.closeFullscreen = function() {
+            const modal = document.getElementById('fullscreenModal');
+            document.getElementById('fsContent').innerHTML = '';
+            modal.classList.add('hidden');
+            activeMediaId = null;
+            if (unsubscribeComments) {
+                unsubscribeComments();
+                unsubscribeComments = null;
+            }
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') window.closeFullscreen();
+        });
+
+        // Real-time Comments Listener
+        function loadComments(mediaId) {
+            if (unsubscribeComments) unsubscribeComments();
+            const commentsList = document.getElementById("commentsList");
+            const commentCount = document.getElementById("commentCount");
+            commentsList.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Loading comments...</p>`;
+
+            const commentsRef = collection(db, "images", mediaId, "comments");
+            const commentsQuery = query(commentsRef, orderBy("timestamp", "asc"));
+
+            unsubscribeComments = onSnapshot(commentsQuery, (snapshot) => {
+                commentCount.textContent = snapshot.size;
+                commentsList.innerHTML = "";
+
+                if (snapshot.empty) {
+                    commentsList.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No comments yet. Be the first to comment!</p>`;
+                    return;
+                }
+
+                snapshot.forEach((docSnap) => {
+                    const c = docSnap.data();
+                    const item = document.createElement("div");
+                    item.className = "bg-slate-800/60 border border-slate-700/60 rounded-xl p-3";
+                    item.innerHTML = `
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-semibold text-blue-400">${escapeHtml(c.author || "Anonymous")}</span>
+                            <span class="text-[11px] text-slate-500">${formatTime(c.timestamp)}</span>
+                        </div>
+                        <p class="text-sm text-slate-200 break-words">${escapeHtml(c.text)}</p>
+                    `;
+                    commentsList.appendChild(item);
+                });
+
+                commentsList.scrollTop = commentsList.scrollHeight;
+            });
+        }
+
+        // Submit Comment
+        document.getElementById("commentForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!activeMediaId) return;
+
+            const nameInput = document.getElementById("commentNameInput");
+            const textInput = document.getElementById("commentTextInput");
+            const submitBtn = document.getElementById("commentSubmitBtn");
+
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            const author = nameInput.value.trim() || "Anonymous";
+            submitBtn.disabled = true;
+
+            try {
+                const commentsRef = collection(db, "images", activeMediaId, "comments");
+                await addDoc(commentsRef, {
+                    author: author,
+                    text: text,
+                    deviceId: deviceId,
+                    timestamp: new Date()
+                });
+                textInput.value = "";
+            } catch (err) {
+                console.error("Comment error:", err);
+                alert("Failed to post comment.");
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Compress Image
         function compressImage(file, callback) {
             const reader = new FileReader();
             reader.readAsDataURL(file);
@@ -332,15 +490,15 @@
             };
         }
 
-        // Proses Submit Form
+        // Submit Media Upload Form
         document.getElementById("uploadForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const btn = document.getElementById("submitBtn");
             const desc = document.getElementById("descInput").value;
-            const uploader = document.getElementById("uploaderInput").value || "Anonim";
+            const uploader = document.getElementById("uploaderInput").value || "Anonymous";
 
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
 
             try {
                 if (currentMode === 'video') {
@@ -348,9 +506,9 @@
                     const driveId = extractDriveId(rawUrl);
 
                     if (!driveId) {
-                        alert("Format link Google Drive tidak valid! Pastikan menyalin link berbagi file video.");
+                        alert("Invalid Google Drive link! Please paste a valid file sharing link.");
                         btn.disabled = false;
-                        btn.innerHTML = `Simpan ke Galeri`;
+                        btn.innerHTML = `Save to Gallery`;
                         return;
                     }
 
@@ -361,6 +519,7 @@
                         desc: desc,
                         uploader: uploader,
                         likes: 0,
+                        likedBy: [],
                         timestamp: new Date()
                     });
 
@@ -374,16 +533,17 @@
                             desc: desc,
                             uploader: uploader,
                             likes: 0,
+                            likedBy: [],
                             timestamp: new Date()
                         });
                         resetModal();
                     });
                 }
             } catch (error) {
-                console.error("Error:", error);
-                alert("Gagal menyimpan ke database!");
+                console.error("Upload Error:", error);
+                alert("Failed to save to database!");
                 btn.disabled = false;
-                btn.innerHTML = `Simpan ke Galeri`;
+                btn.innerHTML = `Save to Gallery`;
             }
         });
 
@@ -393,10 +553,10 @@
             switchTab('image');
             document.getElementById("uploadModal").classList.add("hidden");
             btn.disabled = false;
-            btn.innerHTML = `Simpan ke Galeri`;
+            btn.innerHTML = `Save to Gallery`;
         }
 
-        // Fitur Pencarian
+        // Search Filter
         document.getElementById("searchInput").addEventListener("input", (e) => {
             const keyword = e.target.value.toLowerCase();
             const gallery = document.getElementById("galleryContainer");
@@ -408,7 +568,7 @@
             );
 
             if (filtered.length === 0) {
-                gallery.innerHTML = `<div class="text-slate-500 text-center col-span-full py-10">Tidak ditemukan hasil untuk "${keyword}"</div>`;
+                gallery.innerHTML = `<div class="text-slate-500 text-center col-span-full py-10">No results found for "${escapeHtml(keyword)}"</div>`;
             } else {
                 filtered.forEach(data => renderCard(data.id, data));
             }
