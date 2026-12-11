@@ -21,8 +21,8 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
         }
-        .img-card:hover img { transform: scale(1.05); }
-        img { transition: transform 0.3s ease; }
+        .media-card:hover .zoom-target { transform: scale(1.05); }
+        .zoom-target { transition: transform 0.3s ease; }
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -85,7 +85,7 @@
                 <div id="videoInputGroup" class="hidden">
                     <label class="block text-sm mb-1 text-slate-300">Link Video Google Drive</label>
                     <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/file/d/..." class="w-full bg-slate-800 border border-slate-600 rounded-lg py-2 px-3 text-sm focus:outline-none focus:border-blue-400">
-                    <p class="text-xs text-slate-400 mt-1">*Pastikan akses file Drive diubah ke <b>"Siapa saja yang memiliki link"</b>.</p>
+                    <p class="text-xs text-slate-400 mt-1">*Akses file Drive wajib diatur ke <b>"Siapa saja yang memiliki link"</b> (Penglihat).</p>
                 </div>
 
                 <div>
@@ -100,6 +100,25 @@
                     Simpan ke Galeri
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Fullscreen Viewer (Foto & Video) -->
+    <div id="fullscreenModal" class="fixed inset-0 z-50 hidden flex flex-col bg-slate-950/95 backdrop-blur-md">
+        <!-- Header Bar Fullscreen -->
+        <div class="flex justify-between items-center px-6 py-4 bg-slate-900/90 border-b border-slate-800">
+            <div class="min-w-0 pr-4">
+                <h3 id="fsTitle" class="text-white font-bold text-base md:text-lg truncate">Judul Media</h3>
+                <p id="fsUploader" class="text-xs text-slate-400">Oleh Anonim</p>
+            </div>
+            <button onclick="closeFullscreen()" class="bg-slate-800 hover:bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-xmark"></i> Tutup
+            </button>
+        </div>
+
+        <!-- Area Konten Utama -->
+        <div id="fsContent" class="flex-1 w-full h-full flex items-center justify-center p-2 md:p-6 overflow-hidden">
+            <!-- Isi iframe video atau img foto akan disuntikkan ke sini -->
         </div>
     </div>
 
@@ -130,6 +149,38 @@
                 driveInput.required = true;
             }
         }
+
+        // Buka Modal Fullscreen
+        function openFullscreen(type, url, desc, uploader) {
+            const modal = document.getElementById('fullscreenModal');
+            const content = document.getElementById('fsContent');
+            document.getElementById('fsTitle').textContent = desc;
+            document.getElementById('fsUploader').textContent = `Diunggah oleh ${uploader || 'Anonim'}`;
+
+            if (type === 'video') {
+                content.innerHTML = `
+                    <iframe src="${url}" class="w-full h-full max-w-6xl rounded-xl border border-slate-700 bg-black shadow-2xl" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                `;
+            } else {
+                content.innerHTML = `
+                    <img src="${url}" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl" alt="${desc}">
+                `;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        // Tutup Modal Fullscreen & hentikan pemutaran video
+        function closeFullscreen() {
+            const modal = document.getElementById('fullscreenModal');
+            const content = document.getElementById('fsContent');
+            content.innerHTML = ''; // Kosongkan agar audio/video langsung berhenti
+            modal.classList.add('hidden');
+        }
+
+        // Tutup dengan tombol Escape di keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeFullscreen();
+        });
     </script>
 
     <!-- Firebase & Logika Galeri -->
@@ -153,13 +204,10 @@
 
         let allItems = [];
 
-        // Ekstrak ID File Google Drive menjadi link Embed Player
-        function convertDriveUrl(url) {
+        // Ekstrak ID File Google Drive
+        function extractDriveId(url) {
             const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-            if (match && match[1]) {
-                return `https://drive.google.com/file/d/${match[1]}/preview`;
-            }
-            return null;
+            return match ? match[1] : null;
         }
 
         const q = query(imagesCollection, orderBy("timestamp", "desc"));
@@ -187,28 +235,43 @@
         function renderCard(id, data) {
             const gallery = document.getElementById("galleryContainer");
             const card = document.createElement("div");
-            card.className = "glass img-card rounded-xl overflow-hidden relative group break-inside-avoid mb-6";
+            card.className = "glass media-card rounded-xl overflow-hidden relative group break-inside-avoid mb-6 cursor-pointer";
 
             if (data.type === "video") {
-                // Tampilan Kartu Video Google Drive
+                const driveId = data.driveId || extractDriveId(data.url);
+                const thumbUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w800` : '';
+                const embedUrl = driveId ? `https://drive.google.com/file/d/${driveId}/preview` : data.url;
+
                 card.innerHTML = `
-                    <div class="w-full aspect-video bg-black">
-                        <iframe src="${data.url}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
-                    </div>
-                    <div class="p-4 bg-slate-900/60">
-                        <p class="text-white font-semibold text-sm truncate">${data.desc}</p>
-                        <div class="flex justify-between items-center mt-2">
-                            <span class="text-xs text-slate-300"><i class="fa-brands fa-google-drive text-blue-400"></i> ${data.uploader || 'Anonim'}</span>
-                            <button class="like-btn text-white hover:text-pink-400 transition flex items-center gap-1 text-sm bg-slate-800 px-2 py-1 rounded-lg" data-id="${id}">
-                                <i class="fa-solid fa-heart"></i> ${data.likes || 0}
-                            </button>
+                    <div class="relative w-full aspect-video bg-slate-900 overflow-hidden flex items-center justify-center">
+                        <img src="${thumbUrl}" onerror="this.style.display='none'" class="zoom-target w-full h-full object-cover opacity-85" alt="${data.desc}" loading="lazy">
+                        <div class="absolute inset-0 bg-slate-950/30 flex items-center justify-center group-hover:bg-slate-950/10 transition">
+                            <div class="w-14 h-14 rounded-full bg-blue-600/90 text-white flex items-center justify-center shadow-lg shadow-blue-950/80 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-play text-xl ml-1"></i>
+                            </div>
                         </div>
+                        <span class="absolute top-3 left-3 bg-slate-950/75 text-blue-400 text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-md">
+                            <i class="fa-solid fa-video mr-1"></i> Video
+                        </span>
+                    </div>
+                    <div class="p-3.5 bg-slate-900/60 flex justify-between items-center gap-2">
+                        <div class="min-w-0">
+                            <p class="text-white font-semibold text-sm truncate">${data.desc}</p>
+                            <span class="text-xs text-slate-400 block truncate"><i class="fa-solid fa-user text-blue-400 mr-1"></i>${data.uploader || 'Anonim'}</span>
+                        </div>
+                        <button class="like-btn text-white hover:text-pink-400 transition flex items-center gap-1 text-sm bg-slate-800 px-2.5 py-1.5 rounded-lg shrink-0" data-id="${id}">
+                            <i class="fa-solid fa-heart"></i> ${data.likes || 0}
+                        </button>
                     </div>
                 `;
+
+                card.addEventListener("click", (e) => {
+                    if (e.target.closest(".like-btn")) return;
+                    openFullscreen('video', embedUrl, data.desc, data.uploader);
+                });
             } else {
-                // Tampilan Kartu Foto
                 card.innerHTML = `
-                    <img src="${data.url}" class="w-full h-auto object-cover" alt="Gallery Image" loading="lazy">
+                    <img src="${data.url}" class="zoom-target w-full h-auto object-cover" alt="${data.desc}" loading="lazy">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
                         <p class="text-white font-semibold text-sm truncate">${data.desc}</p>
                         <div class="flex justify-between items-center mt-2">
@@ -219,6 +282,11 @@
                         </div>
                     </div>
                 `;
+
+                card.addEventListener("click", (e) => {
+                    if (e.target.closest(".like-btn")) return;
+                    openFullscreen('image', data.url, data.desc, data.uploader);
+                });
             }
             gallery.appendChild(card);
         }
@@ -227,6 +295,7 @@
         document.getElementById("galleryContainer").addEventListener("click", async (e) => {
             const btn = e.target.closest(".like-btn");
             if (btn) {
+                e.stopPropagation();
                 const docId = btn.getAttribute("data-id");
                 const docRef = doc(db, "images", docId);
                 await updateDoc(docRef, { likes: increment(1) });
@@ -276,9 +345,9 @@
             try {
                 if (currentMode === 'video') {
                     const rawUrl = document.getElementById("driveLinkInput").value;
-                    const embedUrl = convertDriveUrl(rawUrl);
+                    const driveId = extractDriveId(rawUrl);
 
-                    if (!embedUrl) {
+                    if (!driveId) {
                         alert("Format link Google Drive tidak valid! Pastikan menyalin link berbagi file video.");
                         btn.disabled = false;
                         btn.innerHTML = `Simpan ke Galeri`;
@@ -287,7 +356,8 @@
 
                     await addDoc(imagesCollection, {
                         type: "video",
-                        url: embedUrl,
+                        driveId: driveId,
+                        url: `https://drive.google.com/file/d/${driveId}/preview`,
                         desc: desc,
                         uploader: uploader,
                         likes: 0,
